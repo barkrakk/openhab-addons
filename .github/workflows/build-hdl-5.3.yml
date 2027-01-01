@@ -1,0 +1,67 @@
+name: Build HDL Binding for openHAB 5.3.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout openHAB 5.3.0
+        uses: actions/checkout@v6
+        with:
+          repository: openhab/openhab-addons
+          ref: refs/tags/5.3.0
+          path: openhab
+          persist-credentials: false
+
+      - name: Checkout HDL source code
+        uses: actions/checkout@v6
+        with:
+          repository: barkrakk/openhab-addons
+          ref: 55905eb87afcf472e08c1b277f1a2c460f3abad2
+          path: hdl-source
+          persist-credentials: false
+          sparse-checkout: |
+            bundles/org.openhab.binding.hdl
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Integrate HDL binding
+        run: |
+          cp -a hdl-source/bundles/org.openhab.binding.hdl \
+            openhab/bundles/
+
+          cd openhab
+
+          sed -i 's/<version>5.3.0-SNAPSHOT<\/version>/<version>5.3.0<\/version>/' \
+            bundles/org.openhab.binding.hdl/pom.xml
+
+          if ! grep -q '<module>org.openhab.binding.hdl</module>' bundles/pom.xml; then
+            sed -i '0,/<modules>/s|<modules>|<modules>\n    <module>org.openhab.binding.hdl</module>|' \
+              bundles/pom.xml
+          fi
+
+      - name: Build HDL binding
+        working-directory: openhab
+        run: |
+          ./mvnw -B -ntp clean install \
+            -pl :org.openhab.binding.hdl \
+            -DskipChecks
+
+      - name: Upload JAR file
+        uses: actions/upload-artifact@v4
+        with:
+          name: HDL-Binding-5.3.0
+          path: openhab/bundles/org.openhab.binding.hdl/target/org.openhab.binding.hdl-5.3.0.jar
+          if-no-files-found: error
+          retention-days: 14

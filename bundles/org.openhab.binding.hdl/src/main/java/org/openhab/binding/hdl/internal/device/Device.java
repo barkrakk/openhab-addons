@@ -90,6 +90,7 @@ public abstract class Device {
         switch (c.getDeviceType()) {
             case MDT0601_233:
             case MDT0601_433:
+            case MD0602_432:    
                 return new MDT0601(c);
             case MDT04015_433:
                 return new MDT04015(c);

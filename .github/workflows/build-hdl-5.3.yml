@@ -42,7 +42,11 @@ jobs:
             openhab/bundles/
 
           cd openhab
-
+          
+          sed -i '/case MDT0601_433:/a\            case MD0602_432:' \
+            bundles/org.openhab.binding.hdl/src/main/java/org/openhab/binding/hdl/internal/device/Device.java \
+            bundles/org.openhab.binding.hdl/src/main/java/org/openhab/binding/hdl/internal/discovery/HdlDeviceDiscoveryService.java
+          
           sed -i 's/<version>5.3.0-SNAPSHOT<\/version>/<version>5.3.0<\/version>/' \
             bundles/org.openhab.binding.hdl/pom.xml
 

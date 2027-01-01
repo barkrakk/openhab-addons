@@ -73,6 +73,7 @@ public class HdlDeviceDiscoveryService extends AbstractDiscoveryService implemen
         switch (device.getType()) {
             case MDT0601_233:
             case MDT0601_433:
+            case MD0602_432:    
                 thingUID = new ThingUID(HdlBindingConstants.THING_TYPE_MDT0601, bridge.getUID(), device.getSerialNr());
                 break;
             case MDT04015_433:
